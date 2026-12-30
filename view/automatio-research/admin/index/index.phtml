@@ -1,0 +1,60 @@
+<?php
+/**
+ * @var \Laminas\View\Renderer\PhpRenderer $this
+ * @var bool $hasKey
+ * @var bool $isAdmin
+ * @var \Omeka\Api\Representation\ItemRepresentation|null $item
+ * @var array $fields
+ * @var string $question
+ * @var bool $mayAdd
+ */
+$translate = $this->plugin('translate');
+$escape = $this->plugin('escapeHtml');
+$attribute = $this->plugin('escapeHtmlAttr');
+$this->headLink()->appendStylesheet($this->assetUrl('css/desk.css', 'AutomatioResearch'));
+$this->headScript()->appendFile($this->assetUrl('js/desk.js', 'AutomatioResearch'), 'text/javascript', ['defer' => 'defer']);
+$this->headScript()->appendFile($this->assetUrl('js/research.js', 'AutomatioResearch'), 'text/javascript', ['defer' => 'defer']);
+$labels = [
+    'research' => $translate('Research a question'),
+    'draft' => $translate('Write a draft'),
+    'check' => $translate('Check a text'),
+    'read' => $translate('Read a page'),
+    'researchHint' => $translate('What do you want to know? Name everything the agent needs, it does not see your collection.'),
+    'draftHint' => $translate('What should the text be about, and for whom?'),
+    'checkHint' => $translate('Paste the text whose statements should be checked.'),
+    'start' => $translate('Start'),
+    'working' => $translate('The agent is working. This can take a few minutes. You can leave this page and come back.'),
+    'starting' => $translate('Starting'),
+    'reading' => $translate('Reading the page'),
+    'lost' => $translate('The connection was lost. The task keeps running.'),
+    'again' => $translate('Try again'),
+    'copy' => $translate('Copy'),
+    'copied' => $translate('Copied'),
+    'save' => $item ? $translate('Add to the item') : $translate('Save as a private item'),
+    'saving' => $translate('Saving'),
+    'open' => $translate('Open the item'),
+    'fresh' => $translate('New question'),
+    'credits' => $translate('credits spent'),
+    'note' => $translate('An AI wrote this. Check the sources before you use it.'),
+];
+echo $item ? $this->pageTitle($item->displayTitle(), 1, $translate('Research')) : $this->pageTitle($translate('Research'));
+?>
+<?php if (!$hasKey): ?>
+<p>
+    <?php echo $escape($translate('No Automatio API key is set.')); ?>
+    <?php if ($isAdmin): ?>
+    <a href="<?php echo $escape($this->url('admin/default', ['controller' => 'module', 'action' => 'configure'], ['query' => ['id' => 'AutomatioResearch']])); ?>"><?php echo $escape($translate('Set the key')); ?></a>
+    <?php endif; ?>
+</p>
+<?php else: ?>
+<?php if ($item): ?>
+<p><?php echo $item->link($translate('Back to the item')); ?></p>
+<?php endif; ?>
+<div data-automatio-desk
+    data-url="<?php echo $escape($this->url('admin/automatio-research/desk', [], ['query' => $item ? ['item' => $item->id()] : []])); ?>"
+    data-draft="<?php echo $mayAdd ? '1' : ''; ?>"
+    data-question="<?php echo $attribute($question); ?>"
+    data-fields="<?php echo $attribute(json_encode($fields)); ?>"
+    data-labels="<?php echo $attribute(json_encode($labels)); ?>"></div>
+<p><?php echo $escape($translate('Only the text in this form goes to automatio.ai, nothing else from your site.')); ?></p>
+<?php endif; ?>
