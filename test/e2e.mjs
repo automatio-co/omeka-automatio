@@ -91,8 +91,11 @@ try {
     select.value = "de_DE";
     select.dispatchEvent(new Event("change", { bubbles: true }));
   });
-  await admin.locator('#page-actions button, #page-actions input[type="submit"]').first().click();
-  await admin.waitForLoadState("networkidle");
+  await Promise.all([
+    admin.waitForResponse((response) => response.request().method() === "POST" && response.url().includes("/admin/setting")),
+    admin.locator('#page-actions button, #page-actions input[type="submit"]').first().click(),
+  ]);
+  await admin.waitForLoadState("load");
   await admin.goto(research);
   await admin.getByRole("button", { name: "Starten" }).waitFor();
   await admin.screenshot({ path: "shots/german.png" });
