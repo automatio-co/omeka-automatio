@@ -8,9 +8,9 @@ Look up the things in your collection on the web, without leaving Omeka S. The m
 
 It needs an API key of an Automatio account; each question spends credits of that account. English and German.
 
-![The question about an item](docs/question.png)
+![The question about an item](https://raw.githubusercontent.com/automatio-co/omeka-automatio/main/docs/question.png)
 
-![The answer as a private description](docs/item.png)
+![The answer as a private description](https://raw.githubusercontent.com/automatio-co/omeka-automatio/main/docs/item.png)
 
 ## Install
 
